@@ -24,7 +24,7 @@ public class HangoutAppearance extends IScriptable {
     }
 
     let originalJudy: CName = judy.GetCurrentAppearanceName();
-    if !IsNameValid(originalJudy) || originalJudy == n"judy_nude" {
+    if !IsNameValid(originalJudy) || Equals(originalJudy, n"judy_nude") {
       return false;
     }
 
@@ -46,7 +46,7 @@ public class HangoutAppearance extends IScriptable {
         if !IsNameValid(garment.appearance) {
           return false;
         }
-        if garment.appearance != n"empty_appearance_default" {
+        if NotEquals(garment.appearance, n"empty_appearance_default") {
           ArrayPush(snapshot, garment);
         }
       }
@@ -76,7 +76,7 @@ public class HangoutAppearance extends IScriptable {
       for garment in this.garments {
         let item: ref<ItemObject> = transaction.GetItemInSlot(this.player, garment.slot);
         if IsDefined(item) && item.GetItemID() == garment.item
-          && transaction.GetItemAppearance(this.player, garment.item) == n"empty_appearance_default" {
+          && Equals(transaction.GetItemAppearance(this.player, garment.item), n"empty_appearance_default") {
           transaction.ChangeItemAppearanceByName(this.player, garment.item, garment.appearance);
         }
       }

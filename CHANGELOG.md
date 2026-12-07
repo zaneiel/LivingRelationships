@@ -13,3 +13,4 @@
 - Replaced the custom event experiment with a native scene fact bridge and added outfit choices to nine Judy interaction hubs.
 - Verified the scene round trip and compiled the packaged REDscript with LetterOfTheLaw.
 - Installed the two-file prototype after backing up 37 save folders. In-game checks are pending.
+- Fixed CName comparisons rejected by the game compiler. Compiled the packaged fix and LetterOfTheLaw with the installed SCC in an isolated copy and updated the deployed script.
