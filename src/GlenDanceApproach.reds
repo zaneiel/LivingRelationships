@@ -21,6 +21,11 @@ public class GlenDanceApproach extends DelayCallback {
     }
 
     let game: GameInstance = player.GetGame();
+    let workspots: ref<WorkspotGameSystem> = GameInstance.GetWorkspotSystem(game);
+    let quests: ref<QuestsSystem> = GameInstance.GetQuestsSystem(game);
+    if workspots.IsActorInWorkspot(player) || quests.GetFact(n"mq055_04_player_sits") != 0 {
+      return false;
+    }
     let origin: Transform;
     let names: [CName];
     let sceneRef: EntityReference = CreateEntityReference("#mq055_04_sm_heywood", names);
@@ -49,7 +54,6 @@ public class GlenDanceApproach extends DelayCallback {
     this.player = player;
     this.judy = judy;
     this.judyStart = judy.GetWorldPosition();
-    let workspots: ref<WorkspotGameSystem> = GameInstance.GetWorkspotSystem(game);
     if workspots.IsActorInWorkspot(judy) {
       workspots.SendSlowExitSignal(judy, n"None", false);
     }

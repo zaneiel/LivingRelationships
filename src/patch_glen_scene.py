@@ -214,12 +214,17 @@ def patch(document, english):
 
     labels = [label("Let's get more comfortable."), label("Let's get dressed."), label("Dance with me.")]
     subtitles.sort(key=lambda entry: int(entry["stringId"]))
+    # These are the Judy conversation pages. Screen and world interaction
+    # hubs can coexist with them and can hold V in a seated workspot.
+    dance_hubs = {2173, 2193, 2219, 5158}
     for hub_id, expected in HUBS.items():
         hub = nodes[hub_id]
         options = hub["options"]
         assert tuple(o["caption"]["$value"] for o in options) == expected, hub_id
         template = options[0]
         for state, item in enumerate(labels):
+            if state == 2 and hub_id not in dance_hubs:
+                continue
             option = copy.deepcopy(template)
             option.update(
                 caption=cname(("lr_comfortable", "lr_dress", "lr_dance")[state]),
@@ -230,7 +235,9 @@ def patch(document, english):
             )
             if state == 2:
                 conditions = [fact(ACTIVE, 1), fact(DANCE, 0),
-                              fact("mq055_04_intimate_action_on", 0)]
+                              fact("mq055_04_intimate_action_on", 0),
+                              fact("mq055_04_player_sits", 0),
+                              fact("mq055_pc_trigger_active", 0)]
                 option["iconTagIds"] = copy.deepcopy(nodes[13281]["options"][0]["iconTagIds"])
             else:
                 conditions = [fact(ACTIVE, 1), fact(READY, 1), fact(COMFORTABLE, state)]

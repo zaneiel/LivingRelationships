@@ -20,3 +20,4 @@ During manual testing, Cuddle disappeared once after sitting and returned after 
 - The fallback build compiled at launch, then Cyberpunk reported a native access violation reading address 0x10. The local report does not identify a function or reproduction step. The tested v0.0.1 package was restored.
 - The crash occurred immediately upon choosing Dance with me, before the fallback appeared. The current isolation build uses the prior scene graph and has no manual fallback. The status text distinguishes Judy arrival, V arrival, and a handoff that signals start without playing.
 - V danced in the latest user test while Judy stayed in standing idle. The revised workspot start is installed and needs a retest.
+- The couch Cuddle hub requires V to be seated and can coexist with an actor conversation hub. The dance option is now limited to Judy conversation pages. Verify this removes the duplicate and preserves free movement.
