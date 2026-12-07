@@ -15,3 +15,4 @@ During manual testing, Cuddle disappeared once after sitting and returned after 
 - If the marker cannot be resolved, actor identity is ambiguous, or navigation cannot start, the request fails without starting the dance or music. A request also expires after 45 seconds. The current leave check uses a 14-meter radius from V's authored dance mark.
 - On a canceled approach, Judy can be directed back to her prior position if the mod had already started moving her. Confirm the vanilla scene resumes her idle, especially for couch starts and cancellations.
 - Check alignment, automatic timing, the original music and return behavior, and save/reload with an active approach. The compiled graph does not prove those runtime behaviors.
+- First in-game test confirmed Judy stands and walks to the dance area. The dance did not start. A revised arrival check is installed and needs a retest.

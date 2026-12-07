@@ -23,3 +23,4 @@
 - Implemented and deployed the v0.0.2 manual-test prototype. The replacement skips the teleporting entrance and uses the authored dance and music after the approach.
 - Verified the installed compiler against the exact script payload, round-tripped both archive resources, and checked all nine preexisting outfit routes.
 - Backed up 37 save folders before installing. Gameplay acceptance is pending.
+- Revised the dance arrival gate after the first in-game test. Judy reached the dance area but the dance did not begin. The gate now accepts nearby floor positions and the vanilla dance-choice area.

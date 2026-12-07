@@ -7,6 +7,7 @@ public class GlenDanceApproach extends DelayCallback {
   private let walkCommand: ref<AIMoveToCommand>;
   private let judyStart: Vector4;
   private let playerMark: Vector4;
+  private let danceChoiceCenter: Vector4;
   private let judyMark: Vector4;
   private let ticks: Int32;
   private let timer: DelayID;
@@ -33,6 +34,8 @@ public class GlenDanceApproach extends DelayCallback {
     // Authored root-motion offsets of the Judy and V dance transitions.
     this.judyMark = Transform.TransformPoint(origin, Vector4(-1.84419823, -3.76389003, 0.260009766, 1.0));
     this.playerMark = Transform.TransformPoint(origin, Vector4(-0.846438348, -4.51453114, 0.255195618, 1.0));
+    // Center of the vanilla [Dance] interaction volume in this same scene.
+    this.danceChoiceCenter = Transform.TransformPoint(origin, Vector4(-1.39563, -4.57086182, 0.393905997, 1.0));
     if Vector4.Distance(judy.GetWorldPosition(), this.judyMark) > 14.0
       || Vector4.Distance(player.GetWorldPosition(), this.playerMark) > 14.0 {
       return false;
@@ -76,23 +79,26 @@ public class GlenDanceApproach extends DelayCallback {
     }
 
     let workspots: ref<WorkspotGameSystem> = GameInstance.GetWorkspotSystem(game);
-    if !workspots.IsActorInWorkspot(this.judy) {
-      let judyDistance: Float = Vector4.Distance(this.judy.GetWorldPosition(), this.judyMark);
-      if judyDistance <= 0.55 {
+    let judyPosition: Vector4 = this.judy.GetWorldPosition();
+    let standing: Bool = !workspots.IsActorInWorkspot(this.judy);
+    let walkedToMark: Bool = IsDefined(this.walkCommand)
+      && Equals(this.controller.GetCommandState(this.walkCommand), AICommandState.Success);
+    if (standing || walkedToMark) && this.IsNearMark(judyPosition, this.judyMark, 0.95) {
+      let playerPosition: Vector4 = this.player.GetWorldPosition();
+      let playerReady: Bool = this.IsNearMark(playerPosition, this.playerMark, 1.25)
+        || this.IsNearMark(playerPosition, this.danceChoiceCenter, 1.0);
+      if !workspots.IsActorInWorkspot(this.player) && playerReady {
         this.StopWalk();
-        if !workspots.IsActorInWorkspot(this.player)
-          && Vector4.Distance(this.player.GetWorldPosition(), this.playerMark) <= 0.85 {
-          quests.SetFact(n"livingrelationships_glen_dance", 2);
-          return;
-        }
-      } else if !IsDefined(this.walkCommand) {
-        this.walkCommand = this.WalkTo(this.judyMark);
-        this.moved = IsDefined(this.walkCommand);
-        if !IsDefined(this.walkCommand) {
-          this.Cancel(false);
-          quests.SetFact(n"livingrelationships_glen_dance", 3);
-          return;
-        }
+        quests.SetFact(n"livingrelationships_glen_dance", 2);
+        return;
+      }
+    } else if standing && !IsDefined(this.walkCommand) {
+      this.walkCommand = this.WalkTo(this.judyMark);
+      this.moved = IsDefined(this.walkCommand);
+      if !this.moved {
+        this.Cancel(false);
+        quests.SetFact(n"livingrelationships_glen_dance", 3);
+        return;
       }
     }
     this.ticks += 1;
@@ -108,6 +114,12 @@ public class GlenDanceApproach extends DelayCallback {
     if returnToIdle && this.moved && IsDefined(this.judy) && IsDefined(this.controller) {
       this.WalkTo(this.judyStart);
     }
+  }
+
+  private final func IsNearMark(position: Vector4, mark: Vector4, radius: Float) -> Bool {
+    let dx: Float = position.X - mark.X;
+    let dy: Float = position.Y - mark.Y;
+    return dx * dx + dy * dy <= radius * radius && AbsF(position.Z - mark.Z) <= 1.1;
   }
 
   private final func Schedule() -> Void {
