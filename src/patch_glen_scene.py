@@ -160,6 +160,14 @@ def patch(document, english):
     assert len(targets) == 1 and targets[0]["isockStamp"]["ordinal"] == 1
     targets[0]["nodeId"]["id"] = dispatch_return
 
+    # Return to the vanilla Judy conversation entry when the custom action ends.
+    assert nodes[769]["outputSockets"][0]["destinations"] == [destination(10394, 1)]
+    assert nodes[10394]["outputSockets"][0]["destinations"] == [destination(5158)]
+    resume_dialogue = condition(fact(ACTIVE, 1), [destination(769, 1)], [])
+    seat_resume = seat["outputSockets"][0]["destinations"][0]["nodeId"]["id"]
+    graph_node = next(h["Data"] for h in graph if h["Data"]["nodeId"]["id"] == seat_resume)
+    graph_node["outputSockets"][0]["destinations"].append(destination(resume_dialogue, 1))
+
     # The original audio and supervision routes are shared.
     dance_start = nodes[13281]["outputSockets"][0]["destinations"]
     assert [target["nodeId"]["id"] for target in dance_start] == [13333, 13341, 13906, 14925]
@@ -169,7 +177,7 @@ def patch(document, english):
         operation="AND"))
     start_targets = [destination(new_judy), *copy.deepcopy(dance_start[1:])]
     command = condition(fact(DANCE, 2), start_targets,
-                        [destination(set_request(4, []), 1)])
+                        [destination(set_request(4, [destination(resume_dialogue, 1)]), 1)])
     wait = copy.deepcopy(nodes[14793])
     wait["questNode"]["Data"]["condition"] = fact(DANCE, 1, "NotEqual")
     wait["outputSockets"] = [socket(0, [destination(command, 1)])]

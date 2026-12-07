@@ -29,3 +29,4 @@
 - After the user pinpointed the crash to selecting Dance with me, restored the prior scene archive for an isolation build. Kept only approach-side arrival changes and added short status messages for the retest.
 - Added an explicit fresh Judy dance workspot start after the custom transition.
 - Kept Dance with me on Judy conversation pages and blocked seated or workspot-bound starts. The outfit choices and vanilla Cuddle remain on their existing hubs.
+- Reopened Judy conversation via its vanilla entry after custom dance completion or cancellation. Retained status messages.
