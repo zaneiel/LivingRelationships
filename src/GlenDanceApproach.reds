@@ -13,6 +13,7 @@ public class GlenDanceApproach extends DelayCallback {
   private let timer: DelayID;
   private let scheduled: Bool;
   private let moved: Bool;
+  private let arrived: Bool;
 
   public final func Start(player: wref<PlayerPuppet>, judy: wref<NPCPuppet>) -> Bool {
     if !IsDefined(judy) {
@@ -83,13 +84,15 @@ public class GlenDanceApproach extends DelayCallback {
     let standing: Bool = !workspots.IsActorInWorkspot(this.judy);
     let walkedToMark: Bool = IsDefined(this.walkCommand)
       && Equals(this.controller.GetCommandState(this.walkCommand), AICommandState.Success);
-    if (standing || walkedToMark) && this.IsNearMark(judyPosition, this.judyMark, 0.95) {
-      let playerPosition: Vector4 = this.player.GetWorldPosition();
-      let playerReady: Bool = this.IsNearMark(playerPosition, this.playerMark, 1.25)
-        || this.IsNearMark(playerPosition, this.danceChoiceCenter, 1.0);
-      if !workspots.IsActorInWorkspot(this.player) && playerReady {
-        this.StopWalk();
-        quests.SetFact(n"livingrelationships_glen_dance", 2);
+    if !this.arrived && ((standing && this.IsNearMark(judyPosition, this.judyMark, 0.95))
+      || (walkedToMark && this.IsNearMark(judyPosition, this.judyMark, 1.60))) {
+      this.arrived = true;
+      this.StopWalk();
+      quests.SetFact(n"livingrelationships_glen_dance_judy_ready", 1);
+    }
+    if this.arrived {
+      this.TryStartDance(false);
+      if quests.GetFact(n"livingrelationships_glen_dance") == 2 {
         return;
       }
     } else if standing && !IsDefined(this.walkCommand) {
@@ -103,6 +106,30 @@ public class GlenDanceApproach extends DelayCallback {
     }
     this.ticks += 1;
     this.Schedule();
+  }
+
+  public final func TryStartDance(fromChoice: Bool) -> Void {
+    if !this.arrived || !IsDefined(this.player) || !IsDefined(this.judy) {
+      return;
+    }
+    let game: GameInstance = this.player.GetGame();
+    let quests: ref<QuestsSystem> = GameInstance.GetQuestsSystem(game);
+    if quests.GetFact(n"livingrelationships_glen_dance") != 1
+      || quests.GetFact(n"mq055_02_heywood_judy_active") != 1
+      || quests.GetFact(n"mq055_04_intimate_action_on") != 0
+      || GameInstance.GetWorkspotSystem(game).IsActorInWorkspot(this.player) {
+      return;
+    }
+    let playerPosition: Vector4 = this.player.GetWorldPosition();
+    let judyPosition: Vector4 = this.judy.GetWorldPosition();
+    if !this.IsNearMark(judyPosition, this.judyMark, 1.60) {
+      return;
+    }
+    let nearJudy: Bool = this.IsNearMark(playerPosition, judyPosition, fromChoice ? 2.3 : 1.65);
+    if nearJudy || this.IsNearMark(playerPosition, this.playerMark, 1.25)
+      || this.IsNearMark(playerPosition, this.danceChoiceCenter, 1.0) {
+      quests.SetFact(n"livingrelationships_glen_dance", 2);
+    }
   }
 
   public final func Cancel(returnToIdle: Bool) -> Void {

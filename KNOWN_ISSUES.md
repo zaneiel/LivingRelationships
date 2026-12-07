@@ -16,3 +16,4 @@ During manual testing, Cuddle disappeared once after sitting and returned after 
 - On a canceled approach, Judy can be directed back to her prior position if the mod had already started moving her. Confirm the vanilla scene resumes her idle, especially for couch starts and cancellations.
 - Check alignment, automatic timing, the original music and return behavior, and save/reload with an active approach. The compiled graph does not prove those runtime behaviors.
 - First in-game test confirmed Judy stands and walks to the dance area. The dance did not start. A revised arrival check is installed and needs a retest.
+- The original dance prompt has a vanilla cuddle prerequisite and is suppressed during the mod-owned approach. The new Start dancing fallback has its own availability checks. Its display and activation need an in-game retest.
