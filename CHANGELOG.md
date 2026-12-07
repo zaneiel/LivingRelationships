@@ -31,3 +31,4 @@
 - Kept Dance with me on Judy conversation pages and blocked seated or workspot-bound starts. The outfit choices and vanilla Cuddle remain on their existing hubs.
 - Reopened Judy conversation via its vanilla entry after custom dance completion or cancellation. Retained status messages.
 - Route the custom Stop dancing choice and natural timeout through one guarded native exit.
+- Removed the custom Judy workspot time cap and looped her vanilla dance sequence until the shared dance exit.

@@ -39,7 +39,7 @@ def socket(ordinal, destinations):
                  destinations=destinations)
 
 
-def patch(document, english):
+def patch(document, english, dance_workspot):
     scene = document["Data"]["RootChunk"]
     graph = scene["sceneGraph"]["Data"]["graph"]
     nodes = {handle["Data"]["nodeId"]["id"]: handle["Data"] for handle in graph}
@@ -121,7 +121,33 @@ def patch(document, english):
     dance_loop = copy.deepcopy(nodes[13329])
     loop_params = dance_loop["questNode"]["Data"]["paramsV1"]["Data"]
     assert loop_params["changeWorkspot"] == 1 and loop_params["workspotInstanceId"]["id"] == 13329
-    loop_params.update(changeWorkspot=0, teleport=0, playAtActorLocation=1)
+    instance_id = loop_params["workspotInstanceId"]["id"]
+    original_instance = next(i for i in scene["workspotInstances"]
+                             if i["workspotInstanceId"]["id"] == instance_id)
+    original_data = next(w["Data"] for w in scene["workspots"]
+                         if w["Data"]["dataId"] == original_instance["dataId"])
+    assert original_data["workspotResource"]["DepotPath"]["$value"].endswith(
+        "mq055__generic__hangouts_dance__01.workspot")
+    loop_sequence, = [entry for entry in walk(dance_workspot["Data"]["RootChunk"])
+                      if entry.get("$type") == "workSequence" and entry["id"]["id"] == loop_params["entryId"]["id"]]
+    assert loop_sequence["idleAnim"]["$value"] == "stand__dance__02"
+    assert loop_sequence["loopInfinitely"] == 0
+    loop_sequence["loopInfinitely"] = 1
+
+    loop_data = copy.deepcopy(original_data)
+    loop_data["dataId"]["id"] = max(w["Data"]["dataId"]["id"] for w in scene["workspots"]) + 1
+    assert loop_data["dataId"]["id"] < 4294967295
+    loop_data["workspotResource"]["DepotPath"]["$value"] = (
+        r"base\livingrelationships\judy_dance_loop.workspot")
+    scene["workspots"].append(handle(loop_data))
+    loop_instance = copy.deepcopy(original_instance)
+    loop_instance["workspotInstanceId"]["id"] = (
+        max(i["workspotInstanceId"]["id"] for i in scene["workspotInstances"]) + 1)
+    loop_instance["dataId"] = copy.deepcopy(loop_data["dataId"])
+    scene["workspotInstances"].append(loop_instance)
+    loop_params.update(changeWorkspot=0, teleport=0, playAtActorLocation=1,
+                       maxAnimTimeLimit=0,
+                       workspotInstanceId=copy.deepcopy(loop_instance["workspotInstanceId"]))
     loop_id = append_node(dance_loop)
 
     dance_judy = copy.deepcopy(vanilla_judy)
@@ -304,9 +330,13 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("english", type=Path)
     parser.add_argument("english_output", type=Path)
+    parser.add_argument("dance_workspot", type=Path)
+    parser.add_argument("dance_workspot_output", type=Path)
     args = parser.parse_args()
     scene_doc = json.loads(args.vanilla.read_bytes())
     english_doc = json.loads(args.english.read_bytes())
-    patch(scene_doc, english_doc)
+    workspot_doc = json.loads(args.dance_workspot.read_bytes())
+    patch(scene_doc, english_doc, workspot_doc)
+    args.dance_workspot_output.write_text(json.dumps(workspot_doc, ensure_ascii=True), encoding="utf-8")
     args.english_output.write_text(json.dumps(english_doc, ensure_ascii=True), encoding="utf-8")
     args.output.write_text(json.dumps(scene_doc, ensure_ascii=True), encoding="utf-8")

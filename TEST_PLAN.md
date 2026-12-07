@@ -32,3 +32,4 @@ If automatic dance start does not occur while Judy is waiting at the spot, look 
 - While V is seated, check that the vanilla Cuddle choice remains and Dance with me is hidden. Stand up and talk to Judy to start the dance.
 - After stopping or canceling the dance, walk up to Judy and verify her standard dialogue returns.
 - Stop a dance manually while both characters are dancing. Verify both exit, music returns to the hangout mix, Judy talks again, and the old timer does not interrupt the next dance.
+- Let a dance run for at least 15 seconds and verify Judy stays on the dance floor. After the exit, check her dialogue at the couch or pool table.
