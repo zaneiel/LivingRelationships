@@ -70,10 +70,16 @@ public class GlenDanceApproach extends DelayCallback {
       this.Cancel(false);
       return;
     }
+    if this.ticks >= 180 {
+      this.ShowStatus(this.arrived ? "Dance canceled. V did not reach the dance position." : "Dance canceled. Judy did not reach the dance position.");
+      this.Cancel(true);
+      quests.SetFact(n"livingrelationships_glen_dance", 3);
+      return;
+    }
     if !IsDefined(this.judy) || !IsDefined(this.controller)
       || Vector4.Distance(this.player.GetWorldPosition(), this.playerMark) > 14.0
       || quests.GetFact(n"mq055_04_intimate_action_on") != 0
-      || this.ticks >= 180 {
+      {
       this.Cancel(quests.GetFact(n"mq055_04_intimate_action_on") == 0);
       quests.SetFact(n"livingrelationships_glen_dance", 3);
       return;
@@ -88,10 +94,10 @@ public class GlenDanceApproach extends DelayCallback {
       || (walkedToMark && this.IsNearMark(judyPosition, this.judyMark, 1.60))) {
       this.arrived = true;
       this.StopWalk();
-      quests.SetFact(n"livingrelationships_glen_dance_judy_ready", 1);
+      this.ShowStatus("Judy is ready. Walk up to her to dance.");
     }
     if this.arrived {
-      this.TryStartDance(false);
+      this.TryStartDance();
       if quests.GetFact(n"livingrelationships_glen_dance") == 2 {
         return;
       }
@@ -108,7 +114,7 @@ public class GlenDanceApproach extends DelayCallback {
     this.Schedule();
   }
 
-  public final func TryStartDance(fromChoice: Bool) -> Void {
+  private final func TryStartDance() -> Void {
     if !this.arrived || !IsDefined(this.player) || !IsDefined(this.judy) {
       return;
     }
@@ -125,9 +131,10 @@ public class GlenDanceApproach extends DelayCallback {
     if !this.IsNearMark(judyPosition, this.judyMark, 1.60) {
       return;
     }
-    let nearJudy: Bool = this.IsNearMark(playerPosition, judyPosition, fromChoice ? 2.3 : 1.65);
+    let nearJudy: Bool = this.IsNearMark(playerPosition, judyPosition, 1.65);
     if nearJudy || this.IsNearMark(playerPosition, this.playerMark, 1.25)
       || this.IsNearMark(playerPosition, this.danceChoiceCenter, 1.0) {
+      this.ShowStatus("Starting the dance.");
       quests.SetFact(n"livingrelationships_glen_dance", 2);
     }
   }
@@ -141,6 +148,16 @@ public class GlenDanceApproach extends DelayCallback {
     if returnToIdle && this.moved && IsDefined(this.judy) && IsDefined(this.controller) {
       this.WalkTo(this.judyStart);
     }
+  }
+
+  private final func ShowStatus(text: String) -> Void {
+    let message: SimpleScreenMessage;
+    message.isShown = true;
+    message.duration = 4.0;
+    message.message = text;
+    let notifications: ref<UI_NotificationsDef> = GetAllBlackboardDefs().UI_Notifications;
+    GameInstance.GetBlackboardSystem(this.player.GetGame()).Get(notifications)
+      .SetVariant(notifications.WarningMessage, ToVariant(message), true);
   }
 
   private final func IsNearMark(position: Vector4, mark: Vector4, radius: Float) -> Bool {

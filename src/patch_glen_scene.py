@@ -157,17 +157,12 @@ def patch(document, english):
         "questLogicalCondition", conditions=[vanilla_choice["questCondition"], fact(DANCE, 0)],
         operation="AND"))
     start_targets = [destination(new_judy), *copy.deepcopy(dance_start[1:])]
-    # Poll with vanilla delay and comparison nodes rather than relying on
-    # a pause-condition subscription seeing the REDscript fact change.
-    wait = copy.deepcopy(nodes[14793])
-    wait_time = wait["questNode"]["Data"]["condition"]["Data"]["type"]["Data"]
-    wait_time.update(seconds=0, miliseconds=250)
-    approach_gate = append_node(wait)
-    pending = condition(fact(DANCE, 1), [destination(approach_gate, 1)],
+    command = condition(fact(DANCE, 2), start_targets,
                         [destination(set_request(4, []), 1)])
-    command = condition(fact(DANCE, 2), start_targets, [destination(pending, 1)])
+    wait = copy.deepcopy(nodes[14793])
+    wait["questNode"]["Data"]["condition"] = fact(DANCE, 1, "NotEqual")
     wait["outputSockets"] = [socket(0, [destination(command, 1)])]
-
+    approach_gate = append_node(wait)
     approach_request = set_request(3, [destination(approach_gate, 1)])
     start_approach = set_request(1, [destination(approach_request, 1)], DANCE)
     choose_dance = condition(fact(DANCE, 0), [destination(start_approach, 1)], [])
@@ -207,36 +202,6 @@ def patch(document, english):
         return item["itemId"]
 
     labels = [label("Let's get more comfortable."), label("Let's get dressed."), label("Dance with me.")]
-    fallback_label = label("Start dancing.")
-    fallback = copy.deepcopy(nodes[1853])
-    assert fallback["mode"] == "attachToActor" and fallback["ataParams"]["actorId"]["id"] == 0
-    choice = fallback["options"][0]
-    choice.update(caption=cname("lr_start_dancing"), screenplayOptionId=fallback_label,
-                  blueline=1, isSingleChoice=0,
-                  iconTagIds=copy.deepcopy(nodes[13281]["options"][0]["iconTagIds"]))
-    choice["questCondition"] = handle(named(
-        "questLogicalCondition", conditions=[
-            fact(ACTIVE, 1), fact(DANCE, 1),
-            fact("livingrelationships_glen_dance_judy_ready", 1),
-            fact("mq055_04_intimate_action_on", 0),
-        ], operation="AND"))
-    fallback["shapeParams"]["Data"].update(customActivationRange=2.3, customIndicationRange=2.3)
-    fallback["outputSockets"] = [socket(0, [])]
-    fallback_id = append_node(fallback)
-    fallback["outputSockets"][0]["destinations"] = [destination(
-        set_request(5, [destination(fallback_id)]), 1)]
-    fallback_delay = copy.deepcopy(wait)
-    fallback_delay["outputSockets"] = []
-    fallback_delay_id = append_node(fallback_delay)
-    show_when_ready = condition(fact("livingrelationships_glen_dance_judy_ready", 1),
-                                [destination(fallback_id)],
-                                [destination(fallback_delay_id, 1)])
-    still_approaching = condition(fact(DANCE, 1), [destination(show_when_ready, 1)], [])
-    fallback_delay["outputSockets"] = [socket(0, [destination(still_approaching, 1)])]
-    request_node = next(h["Data"] for h in graph
-                        if h["Data"]["nodeId"]["id"] == approach_request)
-    request_node["outputSockets"][0]["destinations"].append(destination(fallback_delay_id, 1))
-
     subtitles.sort(key=lambda entry: int(entry["stringId"]))
     for hub_id, expected in HUBS.items():
         hub = nodes[hub_id]

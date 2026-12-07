@@ -19,7 +19,6 @@ protected cb func OnGameAttached() -> Bool {
   quests.SetFact(n"livingrelationships_glen_request", 0);
   quests.SetFact(n"livingrelationships_glen_comfortable", 0);
   quests.SetFact(n"livingrelationships_glen_dance", 0);
-  quests.SetFact(n"livingrelationships_glen_dance_judy_ready", 0);
   let customization = GameInstance.GetCharacterCustomizationSystem(this.GetGame());
   quests.SetFact(n"livingrelationships_glen_ready", IsDefined(customization) && customization.IsNudityAllowed() ? 1 : 0);
   this.lrRequestListener = quests.RegisterListener(n"livingrelationships_glen_request", this, n"LrOnGlenRequest");
@@ -49,7 +48,6 @@ protected cb func LrOnGlenRequest(value: Int32) -> Bool {
     this.LrRestoreGlenOutfits(quests);
   } else if value == 3 {
     if quests.GetFact(n"livingrelationships_glen_dance") == 1 {
-      quests.SetFact(n"livingrelationships_glen_dance_judy_ready", 0);
       this.lrDance = new GlenDanceApproach();
       if !this.lrDance.Start(this, this.LrFindGlenJudy()) {
         this.lrDance = null;
@@ -58,8 +56,6 @@ protected cb func LrOnGlenRequest(value: Int32) -> Bool {
     }
   } else if value == 4 {
     this.LrClearDance(quests);
-  } else if value == 5 && IsDefined(this.lrDance) {
-    this.lrDance.TryStartDance(true);
   } else if value == 1 && quests.GetFact(n"mq055_02_heywood_judy_active") == 1 && !IsDefined(this.lrAppearance) {
     let judy: wref<NPCPuppet> = this.LrFindGlenJudy();
     let appearance: ref<HangoutAppearance> = new HangoutAppearance();
@@ -116,5 +112,4 @@ private final func LrClearDance(quests: ref<QuestsSystem>) -> Void {
     this.lrDance = null;
   }
   quests.SetFact(n"livingrelationships_glen_dance", 0);
-  quests.SetFact(n"livingrelationships_glen_dance_judy_ready", 0);
 }
