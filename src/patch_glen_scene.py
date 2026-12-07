@@ -154,7 +154,7 @@ def patch(document, english):
     assert [target["nodeId"]["id"] for target in return_targets] == [1177, 13526]
     return_targets[0] = destination(new_seat)
     new_walk = append_node(return_walk)
-    dispatch_return = condition(fact(DANCE, 2), [destination(new_walk, 1)], [destination(13461, 1)])
+    dispatch_return = condition(fact(DANCE, 2, "GreaterOrEqual"), [destination(new_walk, 1)], [destination(13461, 1)])
     targets = [target for s in nodes[13359]["outputSockets"] for target in s["destinations"]
                if target["nodeId"]["id"] == 13461]
     assert len(targets) == 1 and targets[0]["isockStamp"]["ordinal"] == 1
@@ -168,14 +168,43 @@ def patch(document, english):
     graph_node = next(h["Data"] for h in graph if h["Data"]["nodeId"]["id"] == seat_resume)
     graph_node["outputSockets"][0]["destinations"].append(destination(resume_dialogue, 1))
 
-    # The original audio and supervision routes are shared.
+    # Let the mod-owned timer and Stop dancing choice share one guarded
+    # exit, using the same animation and music targets as the vanilla XOR.
+    vanilla_exit = nodes[14920]["outputSockets"][0]["destinations"]
+    assert [target["nodeId"]["id"] for target in vanilla_exit] == [13295, 13915, 15638]
+    exit_request = set_request(4, copy.deepcopy(vanilla_exit), DANCE)
+    stop_once = condition(fact(DANCE, 2), [destination(exit_request, 1)], [])
+
+    stop_choice = copy.deepcopy(nodes[13293])
+    assert stop_choice["options"][0]["caption"]["$value"] == "stop_dancing"
+    stop_id = append_node(stop_choice)
+
+    timer = copy.deepcopy(nodes[14917])
+    timer_targets = timer["outputSockets"][0]["destinations"]
+    assert [target["nodeId"]["id"] for target in timer_targets] == [13293, 14920]
+    assert timer_targets[0]["isockStamp"]["name"] == 1
+    timer_targets[0]["nodeId"]["id"] = stop_id
+    timer_targets[1] = destination(stop_once, 1)
+    timer_id = append_node(timer)
+
+    assert timer["isockMappings"][0]["$value"] == "CutDestination"
+    stop_choice["outputSockets"][0]["destinations"] = [
+        destination(timer_id), destination(stop_once, 1)]
+    show_stop = copy.deepcopy(nodes[13401])
+    assert show_stop["outputSockets"][0]["destinations"] == [destination(13293)]
+    show_stop["outputSockets"] = [socket(0, [destination(stop_id)])]
+    show_stop_id = append_node(show_stop)
+    dance_judy["outputSockets"][0]["destinations"] = [
+        destination(loop_id, 1), destination(13301, 1), destination(show_stop_id, 1)]
+
     dance_start = nodes[13281]["outputSockets"][0]["destinations"]
     assert [target["nodeId"]["id"] for target in dance_start] == [13333, 13341, 13906, 14925]
     vanilla_choice = nodes[13281]["options"][0]
     vanilla_choice["questCondition"] = handle(named(
         "questLogicalCondition", conditions=[vanilla_choice["questCondition"], fact(DANCE, 0)],
         operation="AND"))
-    start_targets = [destination(new_judy), *copy.deepcopy(dance_start[1:])]
+    start_targets = [destination(new_judy), *copy.deepcopy(dance_start[1:3]),
+                     destination(timer_id, 1)]
     command = condition(fact(DANCE, 2), start_targets,
                         [destination(set_request(4, [destination(resume_dialogue, 1)]), 1)])
     wait = copy.deepcopy(nodes[14793])
