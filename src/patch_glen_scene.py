@@ -38,7 +38,7 @@ def socket(ordinal, destinations):
                  destinations=destinations)
 
 
-def patch(document):
+def patch(document, english):
     scene = document["Data"]["RootChunk"]
     graph = scene["sceneGraph"]["Data"]["graph"]
     nodes = {handle["Data"]["nodeId"]["id"]: handle["Data"] for handle in graph}
@@ -84,6 +84,9 @@ def patch(document):
 
     screenplay = scene["screenplayStore"]
     localization = scene["locStore"]
+    subtitles = english["Data"]["RootChunk"]["root"]["Data"]["entries"]
+    assert any(entry["stringId"] == screenplay["options"][0]["locstringId"]["ruid"]
+               for entry in subtitles), "Wrong English localization resource"
     next_item = max(x["itemId"]["id"] for x in screenplay["options"]) + 256
     templates = {(x["localeId"]): x for x in localization["vdEntries"]
                  if x["locstringId"]["ruid"] == screenplay["options"][0]["locstringId"]["ruid"]}
@@ -108,9 +111,13 @@ def patch(document):
             localization["vpEntries"].append(named(
                 "scnlocLocStoreEmbeddedVariantPayloadEntry",
                 content=text, variantId=named("scnlocVariantId", ruid=variant)))
+        assert all(entry["stringId"] != str(ruid) for entry in subtitles)
+        subtitles.append(named("localizationPersistenceSubtitleEntry", stringId=str(ruid),
+                               femaleVariant=text, maleVariant=text))
         return item["itemId"]
 
     labels = [label("Let's get more comfortable."), label("Let's get dressed.")]
+    subtitles.sort(key=lambda entry: int(entry["stringId"]))
     for hub_id, expected in HUBS.items():
         hub = nodes[hub_id]
         options = hub["options"]
@@ -150,7 +157,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Patch the verified build 26161058 Glen scene export.")
     parser.add_argument("vanilla", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("english", type=Path)
+    parser.add_argument("english_output", type=Path)
     args = parser.parse_args()
     scene_doc = json.loads(args.vanilla.read_bytes())
-    patch(scene_doc)
+    english_doc = json.loads(args.english.read_bytes())
+    patch(scene_doc, english_doc)
+    args.english_output.write_text(json.dumps(english_doc, ensure_ascii=True), encoding="utf-8")
     args.output.write_text(json.dumps(scene_doc, ensure_ascii=True), encoding="utf-8")

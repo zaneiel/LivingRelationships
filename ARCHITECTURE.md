@@ -17,6 +17,6 @@ GlenOutfitSession handles requests and requires exactly one nearby Character.Jud
 
 ## Installed payload and rollback
 
-- archivepcmodLivingRelationships.archive contains only the modified Glen scene.
+- archivepcmodLivingRelationships.archive contains the modified Glen scene and its English quest localization resource.
 - r6scriptsLivingRelationshipsLivingRelationships.reds contains the combined project REDscript source.
 - The local deployment receipt records hashes and the verified save backup. Rollback.ps1 removes the two tracked files with the game closed and retains the save backup.

@@ -14,3 +14,4 @@
 - Verified the scene round trip and compiled the packaged REDscript with LetterOfTheLaw.
 - Installed the two-file prototype after backing up 37 save folders. In-game checks are pending.
 - Fixed CName comparisons rejected by the game compiler. Compiled the packaged fix and LetterOfTheLaw with the installed SCC in an isolated copy and updated the deployed script.
+- Fixed blank outfit choices by adding their matching string IDs to the English quest localization resource. User confirmed the outfit interaction worked before the text fix.
