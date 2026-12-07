@@ -20,3 +20,11 @@ GlenOutfitSession handles requests and requires exactly one nearby Character.Jud
 - archivepcmodLivingRelationships.archive contains the modified Glen scene and its English quest localization resource.
 - r6scriptsLivingRelationshipsLivingRelationships.reds contains the combined project REDscript source.
 - The local deployment receipt records hashes and the verified save backup. Rollback.ps1 removes the two tracked files with the game closed and retains the save backup.
+
+## v0.0.2 vanilla dance investigation
+
+- The Glen phase references mq055_04_heywood.scene and binds its origin to #mq055_04_sm_heywood. Scene node 13281 is the world-attached vanilla dance choice. For Judy, its visibility depends on mq055_04_judy_cuddleloop_done or another partner's equivalent fact. It starts Judy dispatch 13333, player scene section 13341, music node 13906, and sequence supervision 14925 in parallel.
+- Judy's scene section 13323 contains a root-motion entrance marked TeleportToStart. Its authored start offset is (-0.188889503, -2.41997814, 0.26000616). Judy's subsequent dance transition blends at (-1.84419823, -3.76389003, 0.260009766). V's start animation blends at (-0.846438348, -4.51453114, 0.255195618) with Tier4_FPPCinematic. Those are offsets relative to the scene origin. The vanilla choice's interaction center is (-1.39563, -4.57086182, 0.393905997) with a range of 1.
+- Vanilla mixer nodes use mq055_hangouts_dance, mix_mq055_music_up_enable, and mix_mq055_music_up_reset. The end supervisor reaches player exit 13295 and Judy exit 13359. Judy then takes the authored return spline #mq055_04_spl_judy_arcade_to_sofa through node 13461. These nodes should be preserved. The original dance branch should remain available on its vanilla conditions.
+- The installed script bundle exposes AIHumanComponent.SendCommand and AIMoveToCommand, as well as the world node transform APIs. Their presence does not establish that a movement command releases this scene-owned idle or how to cancel the handoff without interrupting unrelated scene threads.
+- Keep the new selection near the existing fact bridge. Use request-local state for approach, arrival and timeout. Retain native animation and audio finish logic and leave the vanilla progression facts under vanilla scene control.

@@ -1,9 +1,9 @@
-# v0.0.1 — Getting Comfortable
+# v0.0.2 — Dance With Me
 
-The manual-test prototype is installed on Steam build 26161058. The game has not been launched by development tooling.
+The working v0.0.1 baseline is tagged at 26ee3ad locally and on GitHub. The deployed baseline matched its receipt after investigation.
 
-The scene offers one outfit choice at a time alongside existing Judy hangout interactions at The Glen. The REDscript component changes appearances without unequipping clothing and restores captured visuals on request or on hangout cleanup. Keep later milestones pending until the user reports acceptance results.
+During a Judy hangout at The Glen, offer “Dance with me.” at eligible Judy dialogue hubs. Accept one request at a time. Judy should exit her idle naturally and walk to the authored dance position. V follows manually. Start the original dance once both are positioned, and use the vanilla music and end sequence. Cancel pending requests on timeout, leaving, or hangout end. Preserve the outfit choices and vanilla interactions.
 
-The shipped scene was verified by CR2W round trip and the packaged script compiled offline alongside LetterOfTheLaw. Use TEST_PLAN.md for the runtime checks.
-The startup compiler failure was fixed and the corrected payload was verified with a copy of the actual installed SCC and game cache. The corrected script is deployed for a fresh launch.
-The user reported that the installed prototype is working well and considers the intermittent Cuddle prompt minor. Individual acceptance steps were not separately reported. No later milestone has been authorized.
+The original branch cannot be routed directly from these hubs. Judy's authored dance entrance starts with TeleportToStart, and V's cinematic starts in parallel. Before packaging, verify an independent workspot exit and walk to the authored position, player arrival checks, and a handoff that skips the teleport and retains original dance cleanup. See ARCHITECTURE.md and KNOWN_ISSUES.md.
+
+No v0.0.2 gameplay files have been deployed. The test plan retains the baseline checks and lists the new manual checks.

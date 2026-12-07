@@ -8,3 +8,7 @@
 
 ## Intermittent couch Cuddle option
 During manual testing, Cuddle disappeared once after sitting and returned after another Judy dialogue. The vanilla option, entry gates, and selection route match the installed base scene. Vanilla requires both seated flags and an inactive default conversation, and another Judy conversation path clears the default conversation flag. The cause in the reported session is unconfirmed.
+
+## v0.0.2 deployment blockers
+
+The original Judy entrance teleports to its authored start and launches parallel cinematic behavior. An early call to the vanilla branch would violate the movement requirements. A safe couch/workspot exit, navigation to the verified offset, player arrival and timeout, and cleanup of interrupted approach requests still need verification. The existing return spline does not establish an approach path from every idle location.

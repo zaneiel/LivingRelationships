@@ -16,3 +16,7 @@
 - Fixed CName comparisons rejected by the game compiler. Compiled the packaged fix and LetterOfTheLaw with the installed SCC in an isolated copy and updated the deployed script.
 - Fixed blank outfit choices by adding their matching string IDs to the English quest localization resource. User confirmed the outfit interaction worked before the text fix.
 - Recorded a positive manual smoke test on the Glen date save. The intermittent Cuddle prompt recovered during the session and was classified as minor by the user.
+
+## v0.0.2 — Dance With Me development
+- Tagged and pushed the tested v0.0.1 baseline.
+- Traced the original dance, music, placement and return flow. Identified the teleporting entrance and parallel player cinematic that prevent using the original choice as a direct route.
