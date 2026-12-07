@@ -28,3 +28,4 @@ Couch regression check: load the baseline date save, sit with Judy before choosi
 6. Test both outfit choices and the original hangout interactions before and after dancing.
 7. Check save/reload and verify that neither a stale request nor music persists after hangout cleanup.
 If automatic dance start does not occur while Judy is waiting at the spot, look at Judy and select “Start dancing.” Verify the dance and original track start. Record whether the prompt appeared.
+- Verify Judy performs repeated dance steps while V dances. Use Stop dancing and verify both loops end.

@@ -19,3 +19,4 @@ During manual testing, Cuddle disappeared once after sitting and returned after 
 - The original dance prompt has a vanilla cuddle prerequisite and is suppressed during the mod-owned approach. The new Start dancing fallback has its own availability checks. Its display and activation need an in-game retest.
 - The fallback build compiled at launch, then Cyberpunk reported a native access violation reading address 0x10. The local report does not identify a function or reproduction step. The tested v0.0.1 package was restored.
 - The crash occurred immediately upon choosing Dance with me, before the fallback appeared. The current isolation build uses the prior scene graph and has no manual fallback. The status text distinguishes Judy arrival, V arrival, and a handoff that signals start without playing.
+- V danced in the latest user test while Judy stayed in standing idle. The revised workspot start is installed and needs a retest.

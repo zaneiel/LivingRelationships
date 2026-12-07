@@ -116,12 +116,23 @@ def patch(document, english):
             used_event_ids.add(new_id)
             scene_id["id"] = str(new_id)
 
+    # The vanilla loop switches an existing stage workspot. The custom walk
+    # released that workspot, so explicitly start a fresh loop at Judy's position.
+    dance_loop = copy.deepcopy(nodes[13329])
+    loop_params = dance_loop["questNode"]["Data"]["paramsV1"]["Data"]
+    assert loop_params["changeWorkspot"] == 1 and loop_params["workspotInstanceId"]["id"] == 13329
+    loop_params.update(changeWorkspot=0, teleport=0, playAtActorLocation=1)
+    loop_id = append_node(dance_loop)
+
     dance_judy = copy.deepcopy(vanilla_judy)
     dance_judy["events"] = [event for event in dance_judy["events"]
-                           if event["Data"]["startTime"] >= transition["startTime"]]
-    for event in dance_judy["events"]:
-        event["Data"]["startTime"] -= transition["startTime"]
-    dance_judy["sectionDuration"]["stu"] -= transition["startTime"]
+                           if event["Data"]["id"] == transition["id"]]
+    assert len(dance_judy["events"]) == 1
+    entry_animation = dance_judy["events"][0]["Data"]
+    entry_animation.update(startTime=0, scalingData=None, poseBlendOutWorkspot=None)
+    dance_judy["sectionDuration"]["stu"] = transition["duration"]
+    assert dance_judy["outputSockets"][0] == socket(0, [destination(13347)])
+    dance_judy["outputSockets"] = [socket(0, [destination(loop_id, 1), destination(13347)])]
     renew_events(dance_judy)
     new_judy = append_node(dance_judy)
 
