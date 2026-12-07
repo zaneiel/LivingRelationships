@@ -5,3 +5,6 @@
 - The outfit option requires the game's nudity setting to allow nudity. New English text is embedded in the scene.
 - Check arrival, outfit toggles, leaving while comfortable, scripted interactions, and reloading. The scene requests cleanup before two Judy deactivation paths, and the REDscript also listens for hangout end and player detach. Actual callback ordering needs manual testing.
 - Mods that override the same Glen scene resource may conflict.
+
+## Intermittent couch Cuddle option
+During manual testing, Cuddle disappeared once after sitting and returned after another Judy dialogue. The vanilla option, entry gates, and selection route match the installed base scene. Vanilla requires both seated flags and an inactive default conversation, and another Judy conversation path clears the default conversation flag. The cause in the reported session is unconfirmed.

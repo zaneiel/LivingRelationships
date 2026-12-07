@@ -16,3 +16,5 @@ Start with the manual save containing an active Judy date at The Glen. Record V'
 Record failures with the loaded save, current interaction, and whether vanilla quest progression continued. All gameplay checks are pending.
 
 Check each reachable Judy interaction hub at The Glen when options such as cuddle, kiss, or hug are selectable. Verify that only the choice appropriate to the current outfit state appears. During the scripted interaction, the outfit choice is unavailable and returns when the vanilla choices return.
+
+Couch regression check: load the baseline date save, sit with Judy before choosing an outfit toggle, then check for Cuddle. Repeat after each outfit choice. If Cuddle disappears, record which choice preceded sitting and which interaction brings it back.
