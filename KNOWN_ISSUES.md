@@ -17,3 +17,4 @@ During manual testing, Cuddle disappeared once after sitting and returned after 
 - Check alignment, automatic timing, the original music and return behavior, and save/reload with an active approach. The compiled graph does not prove those runtime behaviors.
 - First in-game test confirmed Judy stands and walks to the dance area. The dance did not start. A revised arrival check is installed and needs a retest.
 - The original dance prompt has a vanilla cuddle prerequisite and is suppressed during the mod-owned approach. The new Start dancing fallback has its own availability checks. Its display and activation need an in-game retest.
+- The fallback build compiled at launch, then Cyberpunk reported a native access violation reading address 0x10. The local report does not identify a function or reproduction step. The tested v0.0.1 package was restored.

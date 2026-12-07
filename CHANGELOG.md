@@ -25,3 +25,4 @@
 - Backed up 37 save folders before installing. Gameplay acceptance is pending.
 - Revised the dance arrival gate after the first in-game test. Judy reached the dance area but the dance did not begin. The gate now accepts nearby floor positions and the vanilla dance-choice area.
 - Added a Judy-bound Start dancing fallback after approach arrival. The scene now polls for arrival and retains automatic initiation.
+- Restored the verified v0.0.1 package after the fallback build produced an in-game crash. Retained the v0.0.2 package and local crash report for investigation.
