@@ -4,6 +4,9 @@ module LivingRelationships
 private let lrAppearance: ref<HangoutAppearance>;
 
 @addField(PlayerPuppet)
+private let lrDance: ref<GlenDanceApproach>;
+
+@addField(PlayerPuppet)
 private let lrRequestListener: Uint32;
 
 @addField(PlayerPuppet)
@@ -15,6 +18,7 @@ protected cb func OnGameAttached() -> Bool {
   let quests: ref<QuestsSystem> = GameInstance.GetQuestsSystem(this.GetGame());
   quests.SetFact(n"livingrelationships_glen_request", 0);
   quests.SetFact(n"livingrelationships_glen_comfortable", 0);
+  quests.SetFact(n"livingrelationships_glen_dance", 0);
   let customization = GameInstance.GetCharacterCustomizationSystem(this.GetGame());
   quests.SetFact(n"livingrelationships_glen_ready", IsDefined(customization) && customization.IsNudityAllowed() ? 1 : 0);
   this.lrRequestListener = quests.RegisterListener(n"livingrelationships_glen_request", this, n"LrOnGlenRequest");
@@ -28,6 +32,7 @@ protected cb func OnDetach() -> Bool {
   quests.UnregisterListener(n"livingrelationships_glen_request", this.lrRequestListener);
   quests.UnregisterListener(n"mq055_02_heywood_judy_active", this.lrHangoutListener);
   this.LrRestoreGlenOutfits(quests);
+  this.LrClearDance(quests);
   quests.SetFact(n"livingrelationships_glen_ready", 0);
   return wrappedMethod();
 }
@@ -41,6 +46,16 @@ protected cb func LrOnGlenRequest(value: Int32) -> Bool {
   quests.SetFact(n"livingrelationships_glen_request", 0);
   if value == 2 {
     this.LrRestoreGlenOutfits(quests);
+  } else if value == 3 {
+    if quests.GetFact(n"livingrelationships_glen_dance") == 1 {
+      this.lrDance = new GlenDanceApproach();
+      if !this.lrDance.Start(this, this.LrFindGlenJudy()) {
+        this.lrDance = null;
+        quests.SetFact(n"livingrelationships_glen_dance", 3);
+      }
+    }
+  } else if value == 4 {
+    this.LrClearDance(quests);
   } else if value == 1 && quests.GetFact(n"mq055_02_heywood_judy_active") == 1 && !IsDefined(this.lrAppearance) {
     let judy: wref<NPCPuppet> = this.LrFindGlenJudy();
     let appearance: ref<HangoutAppearance> = new HangoutAppearance();
@@ -55,7 +70,9 @@ protected cb func LrOnGlenRequest(value: Int32) -> Bool {
 @addMethod(PlayerPuppet)
 protected cb func LrOnGlenHangoutChanged(value: Int32) -> Bool {
   if value != 1 {
-    this.LrRestoreGlenOutfits(GameInstance.GetQuestsSystem(this.GetGame()));
+    let quests: ref<QuestsSystem> = GameInstance.GetQuestsSystem(this.GetGame());
+    this.LrRestoreGlenOutfits(quests);
+    this.LrClearDance(quests);
   }
   return true;
 }
@@ -86,4 +103,13 @@ private final func LrFindGlenJudy() -> wref<NPCPuppet> {
     }
   }
   return judy;
+}
+
+@addMethod(PlayerPuppet)
+private final func LrClearDance(quests: ref<QuestsSystem>) -> Void {
+  if IsDefined(this.lrDance) {
+    this.lrDance.Cancel(false);
+    this.lrDance = null;
+  }
+  quests.SetFact(n"livingrelationships_glen_dance", 0);
 }

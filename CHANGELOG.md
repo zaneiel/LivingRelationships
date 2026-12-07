@@ -20,3 +20,6 @@
 ## v0.0.2 — Dance With Me development
 - Tagged and pushed the tested v0.0.1 baseline.
 - Traced the original dance, music, placement and return flow. Identified the teleporting entrance and parallel player cinematic that prevent using the original choice as a direct route.
+- Implemented and deployed the v0.0.2 manual-test prototype. The replacement skips the teleporting entrance and uses the authored dance and music after the approach.
+- Verified the installed compiler against the exact script payload, round-tripped both archive resources, and checked all nine preexisting outfit routes.
+- Backed up 37 save folders before installing. Gameplay acceptance is pending.

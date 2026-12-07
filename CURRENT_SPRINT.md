@@ -1,9 +1,9 @@
 # v0.0.2 — Dance With Me
 
-The working v0.0.1 baseline is tagged at 26ee3ad locally and on GitHub. The deployed baseline matched its receipt after investigation.
+The prototype is installed on Steam build 26161058 for manual testing. The tested v0.0.1 source is tagged at 26ee3ad locally and on GitHub. A copy of its install package is retained in .work/v0.0.1-package.
 
-During a Judy hangout at The Glen, offer “Dance with me.” at eligible Judy dialogue hubs. Accept one request at a time. Judy should exit her idle naturally and walk to the authored dance position. V follows manually. Start the original dance once both are positioned, and use the vanilla music and end sequence. Cancel pending requests on timeout, leaving, or hangout end. Preserve the outfit choices and vanilla interactions.
+Dance with me appears in nine existing Judy dialogue hubs at The Glen. The new route requests a slow workspot exit and a navigation walk on Judy only. A 45-second approach expires if either participant is unavailable or V moves beyond the approach radius. The vanilla dance starts after both actors reach their authored marks. The original music and dance ending are reused.
 
-The original branch cannot be routed directly from these hubs. Judy's authored dance entrance starts with TeleportToStart, and V's cinematic starts in parallel. Before packaging, verify an independent workspot exit and walk to the authored position, player arrival checks, and a handoff that skips the teleport and retains original dance cleanup. See ARCHITECTURE.md and KNOWN_ISSUES.md.
+The installed game compiler compiled the packaged mods together in isolation. Both archive resources passed CR2W round trips, and the baseline outfit choices and request routes were checked against v0.0.1. The game has not been launched by the development tooling.
 
-No v0.0.2 gameplay files have been deployed. The test plan retains the baseline checks and lists the new manual checks.
+Use TEST_PLAN.md for in-game acceptance. Later milestones remain pending.

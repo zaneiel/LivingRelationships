@@ -28,3 +28,9 @@ GlenOutfitSession handles requests and requires exactly one nearby Character.Jud
 - Vanilla mixer nodes use mq055_hangouts_dance, mix_mq055_music_up_enable, and mix_mq055_music_up_reset. The end supervisor reaches player exit 13295 and Judy exit 13359. Judy then takes the authored return spline #mq055_04_spl_judy_arcade_to_sofa through node 13461. These nodes should be preserved. The original dance branch should remain available on its vanilla conditions.
 - The installed script bundle exposes AIHumanComponent.SendCommand and AIMoveToCommand, as well as the world node transform APIs. Their presence does not establish that a movement command releases this scene-owned idle or how to cancel the handoff without interrupting unrelated scene threads.
 - Keep the new selection near the existing fact bridge. Use request-local state for approach, arrival and timeout. Retain native animation and audio finish logic and leave the vanilla progression facts under vanilla scene control.
+
+## v0.0.2 prototype
+
+GlenDanceApproach uses the vanilla scene anchor to transform the authored Judy and V marks into world positions. It asks the workspot subsystem for a slow exit, waits for Judy to leave the workspot, then sends a navigation-enabled walking command. It polls arrival every 250 ms with a 45-second limit. V receives no movement command. The same mod fact bridge coordinates request acceptance, availability, arrival, and cleanup.
+
+The generated scene bypasses the TeleportToStart entrance for the custom route. It uses the original Blend dance transition and a separate copy of the return seating section with Blend placement. The original vanilla route keeps its own animation sections. Both routes share the authored music, sequence supervision, and dance exit nodes. The original dance choice is gated during a mod-owned dance request. The game archive still contains only the Glen scene and its English localization resource.

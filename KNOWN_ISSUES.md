@@ -9,6 +9,9 @@
 ## Intermittent couch Cuddle option
 During manual testing, Cuddle disappeared once after sitting and returned after another Judy dialogue. The vanilla option, entry gates, and selection route match the installed base scene. Vanilla requires both seated flags and an inactive default conversation, and another Judy conversation path clears the default conversation flag. The cause in the reported session is unconfirmed.
 
-## v0.0.2 deployment blockers
+## v0.0.2 runtime checks
 
-The original Judy entrance teleports to its authored start and launches parallel cinematic behavior. An early call to the vanilla branch would violate the movement requirements. A safe couch/workspot exit, navigation to the verified offset, player arrival and timeout, and cleanup of interrupted approach requests still need verification. The existing return spline does not establish an approach path from every idle location.
+- This prototype is verified offline. Whether the game resolves the scene anchor in Judy's live entity context, releases her idle workspot smoothly, and executes the approved navigation route must be confirmed on the active date save.
+- If the marker cannot be resolved, actor identity is ambiguous, or navigation cannot start, the request fails without starting the dance or music. A request also expires after 45 seconds. The current leave check uses a 14-meter radius from V's authored dance mark.
+- On a canceled approach, Judy can be directed back to her prior position if the mod had already started moving her. Confirm the vanilla scene resumes her idle, especially for couch starts and cancellations.
+- Check alignment, automatic timing, the original music and return behavior, and save/reload with an active approach. The compiled graph does not prove those runtime behaviors.
