@@ -14,3 +14,5 @@ Start with the manual save containing an active Judy date at The Glen. Record V'
 11. Check that the options are absent outside Judy's Glen hangout and during a scripted interaction. Reload the baseline save and check that no mod state leaks into it.
 
 Record failures with the loaded save, current interaction, and whether vanilla quest progression continued. All gameplay checks are pending.
+
+Check each reachable Judy interaction hub at The Glen when options such as cuddle, kiss, or hug are selectable. Verify that only the choice appropriate to the current outfit state appears. During the scripted interaction, the outfit choice is unavailable and returns when the vanilla choices return.

@@ -9,10 +9,14 @@ Steam app 1091500 at `D:\SteamLibrary\steamapps\common\Cyberpunk 2077`. Executab
 - Judy's quest template `base\quest\secondary_characters\judy.ent` and main NPC template `base\characters\entities\main_npc\judy.ent` map entity appearance `judy_nude` to definition `nude` in `base\characters\appearances\main_npc\judy.app`. The scene default does not prove the current live appearance.
 - The vanilla epilogue shower scene `base\quest\main_quests\epilogue\q203\scenes\q203_02_shower.scene` sends a DisableVisualOverride event to WardrobeManager with blockReequipping set. The paired override lifecycle and restoration behavior in a free-roam hangout still need verification.
 
-## Intended lifecycle
-Bind to the existing scene actor and confirmed Judy-only idle hub. Capture applied appearances before switching and retain enough transient state to restore both reliably. Use a verified visual-only mechanism for V. Keep quest facts read-only and preserve vanilla dialogue routes. Verify cleanup timing before the actor detaches and behavior when loading a save made during an active date.
+## Scene and appearance lifecycle
 
-## Deployment tooling
-The scripts support a single planned legacy archive at `archive\pc\mod\LivingRelationships.archive`. The release manifest must provide its SHA-256 and any additional dependency files with exact hashes. The scripts verify the pinned Steam build, refuse collisions and running game processes, snapshot saves with content verification, and record a receipt under `.deploy`. Rollback checks the receipt and installed hash before removing the mod file. Backups remain available for manual recovery. Build outputs belong in `dist`, and a release manifest should only be generated for a verified payload.
+The Python patcher extends nine existing Judy interaction hubs with conditional choices and links them to stock quest fact-setting nodes. It routes each new action back to its original hub. The custom facts are prefixed livingrelationships_glen and vanilla quest facts are read-only. The stock fact bridge avoids the failed custom-event serialization route. The mod adds cleanup requests immediately before the two identified Judy scene-deactivation transitions.
 
-For the planned release, dist\release.json uses the keys steamBuild, fileVersion, sha256, and dependencies. Each dependency has a game-relative path and sha256. Run .\Deploy.ps1 from this project with a verified release. Run .\Rollback.ps1 with the game closed to remove the tracked archive. Local tooling and extracted resources are in .work.
+GlenOutfitSession handles requests and requires exactly one nearby Character.Judy actor in a scene. HangoutAppearance snapshots attached item appearance names and Judy's current appearance. It uses vanilla empty_appearance_default and judy_nude and avoids issuing unequip requests. Cleanup listens for the Glen Judy active fact to clear and runs before PlayerPuppet detach as a fallback. Runtime behavior is pending the manual acceptance test.
+
+## Installed payload and rollback
+
+- archivepcmodLivingRelationships.archive contains only the modified Glen scene.
+- r6scriptsLivingRelationshipsLivingRelationships.reds contains the combined project REDscript source.
+- The local deployment receipt records hashes and the verified save backup. Rollback.ps1 removes the two tracked files with the game closed and retains the save backup.

@@ -11,11 +11,21 @@ $release = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
 if ($release.steamBuild -ne $game.Build -or $release.fileVersion -ne $game.Version) {
     throw "Release does not target installed Steam build $($game.Build) ($($game.Version))."
 }
-$payload = Join-Path $dist 'LivingRelationships.archive'
-if ($release.sha256 -notmatch '^[0-9A-Fa-f]{64}$' -or
-    !(Test-Path -LiteralPath $payload -PathType Leaf) -or
-    (Get-Sha256 $payload) -ne $release.sha256) {
-    throw 'The release archive is missing or its hash is invalid.'
+$files = foreach ($name in $payloadPaths.Keys) {
+    $payload = Join-Path $dist $name
+    $hash = $release.hashes.PSObject.Properties[$name].Value
+    if ($hash -notmatch '^[0-9A-Fa-f]{64}$' -or
+        !(Test-Path -LiteralPath $payload -PathType Leaf) -or
+        (Get-Sha256 $payload) -ne $hash) {
+        throw "The release file $name is missing or its hash is invalid."
+    }
+    $relative = $payloadPaths[$name]
+    [pscustomobject]@{
+        Source = $payload
+        Relative = $relative
+        Target = Get-CheckedGamePath $game.Root $relative
+        Sha256 = $hash
+    }
 }
 foreach ($dependency in $release.dependencies) {
     $path = Get-CheckedGamePath $game.Root $dependency.path
@@ -27,11 +37,11 @@ foreach ($dependency in $release.dependencies) {
 
 $lock = Open-DeploymentLock
 try {
-    $target = Get-CheckedGamePath $game.Root $archivePath
-    if ((Test-Path -LiteralPath $receiptPath) -or (Test-Path -LiteralPath $target)) {
-        throw 'A deployment receipt or archive already exists. Review or roll back before deploying.'
+    if ((Test-Path -LiteralPath $receiptPath) -or @($files | Where-Object {
+        Test-Path -LiteralPath $_.Target
+    }).Count -gt 0) {
+        throw 'A deployment receipt or target file already exists. Review or roll back before deploying.'
     }
-
     $saveRoot = Join-Path $env:USERPROFILE 'Saved Games\CD Projekt Red\Cyberpunk 2077'
     if (!(Test-Path -LiteralPath $saveRoot -PathType Container)) {
         throw "Save directory not found at $saveRoot"
@@ -50,19 +60,41 @@ try {
     }
 
     Assert-GameClosed
-    [IO.Directory]::CreateDirectory((Split-Path -Parent $target)) | Out-Null
-    $stage = "$target.$([guid]::NewGuid()).tmp"
-    try {
-        [IO.File]::Copy($payload, $stage, $false)
-        if ((Get-Sha256 $stage) -ne $release.sha256) { throw 'Staged archive hash mismatch.' }
-        $receipt = [ordered]@{ root = $game.Root; sha256 = $release.sha256; backup = $backup }
-        $receipt | ConvertTo-Json | Set-Content -LiteralPath $receiptPath -Encoding UTF8
-        Assert-GameClosed
-        [IO.File]::Move($stage, $target)
-    } finally {
-        if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage }
+    $receipt = [ordered]@{
+        root = $game.Root
+        files = @($files | Select-Object Relative, Sha256)
+        backup = $backup
     }
-    Write-Output "Deployed $target"
+    $staged = @{}
+    $moved = @()
+    try {
+        foreach ($file in $files) {
+            [IO.Directory]::CreateDirectory((Split-Path -Parent $file.Target)) | Out-Null
+            $stage = "$($file.Target).$([guid]::NewGuid()).tmp"
+            $staged[$file.Target] = $stage
+            [IO.File]::Copy($file.Source, $stage, $false)
+            if ((Get-Sha256 $stage) -ne $file.Sha256) { throw 'Staged file hash mismatch.' }
+        }
+        Assert-GameClosed
+        $receipt | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $receiptPath -Encoding UTF8
+        foreach ($file in $files) {
+            [IO.File]::Move($staged[$file.Target], $file.Target)
+            $moved += $file
+        }
+    } catch {
+        foreach ($file in $moved) {
+            if ((Get-Sha256 $file.Target) -eq $file.Sha256) {
+                Remove-Item -LiteralPath $file.Target
+            }
+        }
+        if (Test-Path -LiteralPath $receiptPath) { Remove-Item -LiteralPath $receiptPath }
+        throw
+    } finally {
+        foreach ($stage in $staged.Values) {
+            if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage }
+        }
+    }
+    foreach ($file in $files) { Write-Output "Deployed $($file.Target)" }
     Write-Output "Verified save backup $backup"
 } finally {
     $lock.Dispose()

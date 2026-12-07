@@ -1,7 +1,10 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$archivePath = 'archive\pc\mod\LivingRelationships.archive'
+$payloadPaths = [ordered]@{
+    'LivingRelationships.archive' = 'archive\pc\mod\LivingRelationships.archive'
+    'LivingRelationships.reds' = 'r6\scripts\LivingRelationships\LivingRelationships.reds'
+}
 $statePath = Join-Path $PSScriptRoot '.deploy'
 $receiptPath = Join-Path $statePath 'receipt.json'
 

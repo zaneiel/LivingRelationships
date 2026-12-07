@@ -5,3 +5,11 @@
 - Added a fail-closed installer and hash-checked rollback for the planned archive payload.
 - Gameplay release remains pending.
 - Verified the deploy/backup/rollback cycle against an isolated install fixture, including collision, missing dependency, and changed-file handling. Verified missing-release refusal against the real installation.
+- Expanded the planned outfit toggle to the existing Judy interaction hubs at The Glen.
+- Added and compiled the appearance capture and restore component, including with LetterOfTheLaw, and traced the Glen scene choices.
+- Added the compiled Glen selection receiver, fact-based cleanup and player-detach fallback. Identified the scene custom-event serialization failure.
+
+## 2026-12-07 — v0.0.1 manual-test deployment
+- Replaced the custom event experiment with a native scene fact bridge and added outfit choices to nine Judy interaction hubs.
+- Verified the scene round trip and compiled the packaged REDscript with LetterOfTheLaw.
+- Installed the two-file prototype after backing up 37 save folders. In-game checks are pending.

@@ -10,16 +10,21 @@ try {
     if (!(Test-Path -LiteralPath $receiptPath -PathType Leaf)) { return }
     $game = Find-Game
     $receipt = Get-Content -LiteralPath $receiptPath -Raw | ConvertFrom-Json
-    if ($receipt.root -ne $game.Root -or $receipt.sha256 -notmatch '^[0-9A-Fa-f]{64}$') {
-        throw 'Invalid receipt or Steam installation changed.'
-    }
-    $target = Get-CheckedGamePath $game.Root $archivePath
-    if (Test-Path -LiteralPath $target) {
-        if (!(Test-Path -LiteralPath $target -PathType Leaf) -or
-            (Get-Sha256 $target) -ne $receipt.sha256) {
-            throw "The installed file differs from the receipt. Review $target before removal."
+    if ($receipt.root -ne $game.Root) { throw 'Steam installation changed.' }
+    $targets = foreach ($file in $receipt.files) {
+        if ($file.Relative -notin $payloadPaths.Values -or $file.Sha256 -notmatch '^[0-9A-Fa-f]{64}$') {
+            throw 'Invalid deployment receipt.'
         }
-        Assert-GameClosed
+        $target = Get-CheckedGamePath $game.Root $file.Relative
+        if (Test-Path -LiteralPath $target) {
+            if (!(Test-Path -LiteralPath $target -PathType Leaf) -or (Get-Sha256 $target) -ne $file.Sha256) {
+                throw "The installed file differs from the receipt. Review $target before removal."
+            }
+            $target
+        }
+    }
+    Assert-GameClosed
+    foreach ($target in $targets) {
         Remove-Item -LiteralPath $target
         Write-Output "Removed $target"
     }
